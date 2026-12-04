@@ -46,7 +46,11 @@ class AddRealmProfileAttributeAction(
                 annotations,
                 validations,
                 RealmAttributePermissions(permissions.view ?: emptySet(), permissions.edit ?: emptySet()),
-                required?.let { RealmAttributeRequired(required.roles ?: emptySet(), required.scopes) },
+                if (required == null || required.roles?.isEmpty() ?: true) null
+                else RealmAttributeRequired(
+                    required.roles ?: emptySet(),
+                    required.scopes ?: emptySet()
+                ),
                 multivalued,
                 group,
                 defaultValue

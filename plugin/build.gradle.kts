@@ -3,9 +3,7 @@ plugins {
     id("maven-publish")
     id("signing")
     id("java-gradle-plugin")
-    id("com.gradle.plugin-publish") version "2.0.0"
-
-    id("dokka-convention")
+    id("com.gradle.plugin-publish") version "1.2.1"
 }
 
 repositories {
@@ -13,7 +11,7 @@ repositories {
 }
 
 dependencies {
-    api(rootProject)
+    api(project(":"))
 
     api(kotlin("stdlib"))
     api(kotlin("reflect"))

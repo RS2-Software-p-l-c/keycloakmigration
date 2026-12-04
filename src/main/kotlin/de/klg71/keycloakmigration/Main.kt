@@ -49,23 +49,18 @@ private fun isKeycloakReady(baseUrl: String, logError: Boolean): Boolean {
     try {
         val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())
 
-        val success = response.statusCode() == STATUS_UNAUTHORISED
-        if (!success && logError) {
-            println("Error for ${request.uri()}: ${response.statusCode()} ${response.body()}")
-        }
-
-        return success
+        return response.statusCode() == STATUS_UNAUTHORISED
     } catch (e: IOException) {
         if (logError) {
-            println("Error for ${request.uri()}: ${e.message}")
+            println("Error: ${e.message}")
         }
     } catch (e: ConnectException) {
         if (logError) {
-            println("Error for ${request.uri()}: ${e.message}")
+            println("Error: ${e.message}")
         }
     } catch (e: SocketException) {
         if (logError) {
-            println("Error for ${request.uri()}: ${e.message}")
+            println("Error: ${e.message}")
         }
     }
 
