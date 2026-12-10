@@ -15,8 +15,8 @@ data class UpdateIdentityProvider(
     val firstBrokerLoginFlowAlias: String,
     val postBrokerLoginFlowAlias: String,
     val updateProfileFirstLoginMode: String = "on",
-    // Carried from the existing provider: Keycloak sets these to what an update sends, so leaving them out
-    // would reset them. A hideOnLoginPage in config still wins, as Keycloak applies it after hideOnLogin.
+    // Carried from the existing provider unless the update sets them: Keycloak sets these to what an update
+    // sends, so leaving them out would reset them.
     val hideOnLogin: Boolean? = null,
     val addReadTokenRoleOnCreate: Boolean? = null,
     val authenticateByDefault: Boolean? = null,
@@ -35,20 +35,21 @@ fun patchIdentityProvider(
     firstBrokerLoginFlowAlias: String?,
     postBrokerLoginFlowAlias: String?,
     updateProfileFirstLoginMode: String?,
+    hideOnLogin: Boolean? = null,
 ) = UpdateIdentityProvider(
     existingIdp.internalId,
     providerId ?: existingIdp.providerId,
     alias ?: existingIdp.alias,
     displayName ?: existingIdp.displayName,
     enabled ?: existingIdp.enabled,
-    patchIdpConfig(existingIdp, config),
+    patchIdpConfig(existingIdp, config) - LEGACY_HIDE_ON_LOGIN,
     trustEmail ?: existingIdp.trustEmail,
     storeToken ?: existingIdp.storeToken,
     linkOnly ?: existingIdp.linkOnly,
     firstBrokerLoginFlowAlias ?: existingIdp.firstBrokerLoginFlowAlias,
     postBrokerLoginFlowAlias ?: existingIdp.postBrokerLoginFlowAlias,
     updateProfileFirstLoginMode ?: existingIdp.updateProfileFirstLoginMode,
-    existingIdp.hideOnLogin,
+    resolveHideOnLogin(hideOnLogin, config) ?: existingIdp.hideOnLogin,
     existingIdp.addReadTokenRoleOnCreate,
     existingIdp.authenticateByDefault,
 )
@@ -96,6 +97,7 @@ fun patchKeycloakIdentityProvider(
     forwardParameters: List<String>? = null,
     loginHint: Boolean? = null,
     disableUserInfo: Boolean? = null,
+    // Deprecated: Keycloak 26.0.0 moved it to the top-level hideOnLogin. Used when hideOnLogin is not given.
     hideOnLoginPage: Boolean? = null,
     backchannelSupported: Boolean? = null,
     syncMode: String? = null,
@@ -111,6 +113,7 @@ fun patchKeycloakIdentityProvider(
     firstBrokerLoginFlowAlias: String? = null,
     postBrokerLoginFlowAlias: String? = null,
     updateProfileFirstLoginMode: String? = null,
+    hideOnLogin: Boolean? = null,
 ) = UpdateIdentityProvider(
     existingIdp.internalId,
     "keycloak-oidc",
@@ -129,7 +132,6 @@ fun patchKeycloakIdentityProvider(
         disableUserInfo,
         forwardParameters,
         guiOrder,
-        hideOnLoginPage,
         issuer,
         loginHint,
         logoutUrl,
@@ -146,7 +148,7 @@ fun patchKeycloakIdentityProvider(
     firstBrokerLoginFlowAlias ?: existingIdp.firstBrokerLoginFlowAlias,
     postBrokerLoginFlowAlias ?: existingIdp.postBrokerLoginFlowAlias,
     updateProfileFirstLoginMode ?: existingIdp.updateProfileFirstLoginMode,
-    existingIdp.hideOnLogin,
+    hideOnLogin ?: hideOnLoginPage ?: existingIdp.hideOnLogin,
     existingIdp.addReadTokenRoleOnCreate,
     existingIdp.authenticateByDefault,
 )
@@ -163,7 +165,6 @@ private fun patchKeycloakIdpConfig(
     disableUserInfo: Boolean?,
     forwardParameters: List<String>?,
     guiOrder: String?,
-    hideOnLoginPage: Boolean?,
     issuer: String?,
     loginHint: Boolean?,
     logoutUrl: String?,
@@ -176,6 +177,7 @@ private fun patchKeycloakIdpConfig(
 ): Map<String, String> {
     val config = mutableMapOf<String, String>()
     config.putAll(existingIdp.config)
+    config.remove(LEGACY_HIDE_ON_LOGIN)
 
     acceptsPromptNoneForwardFromClient?.let { config.put("acceptsPromptNoneForwardFromClient", it) }
     authorizationUrl?.let { config.put("authorizationUrl", it) }
@@ -187,7 +189,6 @@ private fun patchKeycloakIdpConfig(
     disableUserInfo?.let { config.put("disableUserInfo", it.toString().lowercase()) }
     forwardParameters?.let { config.put("forwardParameters", it.joinToString(",")) }
     guiOrder?.let { config.put("guiOrder", it) }
-    hideOnLoginPage?.let { config.put("hideOnLoginPage", it.toString().lowercase()) }
     issuer?.let { config.put("issuer", it) }
     loginHint?.let { config.put("loginHint", it.toString().lowercase()) }
     logoutUrl?.let { config.put("logoutUrl", it) }

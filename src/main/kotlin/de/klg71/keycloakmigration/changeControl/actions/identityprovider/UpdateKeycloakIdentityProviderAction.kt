@@ -42,6 +42,7 @@ class UpdateKeycloakIdentityProviderAction(
     private val firstBrokerLoginFlowAlias: String? = null,
     private val postBrokerLoginFlowAlias: String? = null,
     private val updateProfileFirstLoginMode: String? = null,
+    private val hideOnLogin: Boolean? = null,
 ) : Action(realm) {
 
     private lateinit var identityProvider: IdentityProvider
@@ -49,6 +50,7 @@ class UpdateKeycloakIdentityProviderAction(
     override fun execute() {
         if (client.identityProviderExistsByAlias(alias, realm())) {
             identityProvider = client.identityProvider(realm(), alias)
+            warnIfLegacyHideOnLogin()
             client.updateIdentityProvider(updateKeycloakIdentityProvider(identityProvider), realm(), alias)
                 .apply {
                     if (!isSuccessful()) {
@@ -92,7 +94,15 @@ class UpdateKeycloakIdentityProviderAction(
             firstBrokerLoginFlowAlias,
             postBrokerLoginFlowAlias,
             updateProfileFirstLoginMode,
+            hideOnLogin,
         )
+
+    private fun warnIfLegacyHideOnLogin() {
+        if (hideOnLoginPage != null) {
+            LOG.warn("$alias: hideOnLoginPage is deprecated, use hideOnLogin. Keycloak 26.0.0 moved the setting " +
+                "out of the identity provider's config.")
+        }
+    }
 
     override fun undo() {
         client.updateIdentityProvider(fromExisting(identityProvider), realm(), alias)
