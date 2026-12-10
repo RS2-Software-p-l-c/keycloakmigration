@@ -42,14 +42,14 @@ fun patchIdentityProvider(
     alias ?: existingIdp.alias,
     displayName ?: existingIdp.displayName,
     enabled ?: existingIdp.enabled,
-    patchIdpConfig(existingIdp, config) - LEGACY_HIDE_ON_LOGIN,
+    patchIdpConfig(existingIdp, config),
     trustEmail ?: existingIdp.trustEmail,
     storeToken ?: existingIdp.storeToken,
     linkOnly ?: existingIdp.linkOnly,
     firstBrokerLoginFlowAlias ?: existingIdp.firstBrokerLoginFlowAlias,
     postBrokerLoginFlowAlias ?: existingIdp.postBrokerLoginFlowAlias,
     updateProfileFirstLoginMode ?: existingIdp.updateProfileFirstLoginMode,
-    resolveHideOnLogin(hideOnLogin, config) ?: existingIdp.hideOnLogin,
+    hideOnLogin ?: existingIdp.hideOnLogin,
     existingIdp.addReadTokenRoleOnCreate,
     existingIdp.authenticateByDefault,
 )
@@ -97,8 +97,6 @@ fun patchKeycloakIdentityProvider(
     forwardParameters: List<String>? = null,
     loginHint: Boolean? = null,
     disableUserInfo: Boolean? = null,
-    // Deprecated: Keycloak 26.0.0 moved it to the top-level hideOnLogin. Used when hideOnLogin is not given.
-    hideOnLoginPage: Boolean? = null,
     backchannelSupported: Boolean? = null,
     syncMode: String? = null,
     acceptsPromptNoneForwardFromClient: String? = null,
@@ -148,7 +146,7 @@ fun patchKeycloakIdentityProvider(
     firstBrokerLoginFlowAlias ?: existingIdp.firstBrokerLoginFlowAlias,
     postBrokerLoginFlowAlias ?: existingIdp.postBrokerLoginFlowAlias,
     updateProfileFirstLoginMode ?: existingIdp.updateProfileFirstLoginMode,
-    hideOnLogin ?: hideOnLoginPage ?: existingIdp.hideOnLogin,
+    hideOnLogin ?: existingIdp.hideOnLogin,
     existingIdp.addReadTokenRoleOnCreate,
     existingIdp.authenticateByDefault,
 )
@@ -177,7 +175,6 @@ private fun patchKeycloakIdpConfig(
 ): Map<String, String> {
     val config = mutableMapOf<String, String>()
     config.putAll(existingIdp.config)
-    config.remove(LEGACY_HIDE_ON_LOGIN)
 
     acceptsPromptNoneForwardFromClient?.let { config.put("acceptsPromptNoneForwardFromClient", it) }
     authorizationUrl?.let { config.put("authorizationUrl", it) }
