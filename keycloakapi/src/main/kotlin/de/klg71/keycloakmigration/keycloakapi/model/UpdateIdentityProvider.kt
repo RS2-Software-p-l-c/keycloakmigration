@@ -14,7 +14,12 @@ data class UpdateIdentityProvider(
     val linkOnly: Boolean,
     val firstBrokerLoginFlowAlias: String,
     val postBrokerLoginFlowAlias: String,
-    val updateProfileFirstLoginMode: String = "on"
+    val updateProfileFirstLoginMode: String = "on",
+    // Carried from the existing provider: Keycloak sets these to what an update sends, so leaving them out
+    // would reset them. A hideOnLoginPage in config still wins, as Keycloak applies it after hideOnLogin.
+    val hideOnLogin: Boolean? = null,
+    val addReadTokenRoleOnCreate: Boolean? = null,
+    val authenticateByDefault: Boolean? = null,
 )
 
 fun patchIdentityProvider(
@@ -43,6 +48,9 @@ fun patchIdentityProvider(
     firstBrokerLoginFlowAlias ?: existingIdp.firstBrokerLoginFlowAlias,
     postBrokerLoginFlowAlias ?: existingIdp.postBrokerLoginFlowAlias,
     updateProfileFirstLoginMode ?: existingIdp.updateProfileFirstLoginMode,
+    existingIdp.hideOnLogin,
+    existingIdp.addReadTokenRoleOnCreate,
+    existingIdp.authenticateByDefault,
 )
 
 fun patchIdpConfig(existingIdp: IdentityProvider, newConfig: Map<String, String>?): Map<String, String> {
@@ -66,7 +74,10 @@ fun fromExisting(
     idp.linkOnly,
     idp.firstBrokerLoginFlowAlias,
     idp.postBrokerLoginFlowAlias,
-    idp.updateProfileFirstLoginMode
+    idp.updateProfileFirstLoginMode,
+    idp.hideOnLogin,
+    idp.addReadTokenRoleOnCreate,
+    idp.authenticateByDefault,
 )
 
 fun patchKeycloakIdentityProvider(
@@ -135,6 +146,9 @@ fun patchKeycloakIdentityProvider(
     firstBrokerLoginFlowAlias ?: existingIdp.firstBrokerLoginFlowAlias,
     postBrokerLoginFlowAlias ?: existingIdp.postBrokerLoginFlowAlias,
     updateProfileFirstLoginMode ?: existingIdp.updateProfileFirstLoginMode,
+    existingIdp.hideOnLogin,
+    existingIdp.addReadTokenRoleOnCreate,
+    existingIdp.authenticateByDefault,
 )
 
 private fun patchKeycloakIdpConfig(
