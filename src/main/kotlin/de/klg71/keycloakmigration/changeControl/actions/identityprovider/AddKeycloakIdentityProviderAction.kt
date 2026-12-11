@@ -24,7 +24,6 @@ class AddKeycloakIdentityProviderAction(
     private val forwardParameters: List<String> = emptyList(),
     private val loginHint: Boolean = false,
     private val disableUserInfo: Boolean = false,
-    private val hideOnLoginPage: Boolean = false,
     private val backchannelSupported: Boolean = false,
     private val syncMode: String = "IMPORT",
     private val acceptsPromptsNoneForwardFromClient: String = "",
@@ -38,6 +37,7 @@ class AddKeycloakIdentityProviderAction(
     private val firstBrokerLoginFlowAlias: String = "first broker login",
     private val postBrokerLoginFlowAlias: String = "",
     private val updateProfileFirstLoginMode: String = "on",
+    private val hideOnLogin: Boolean? = null,
 ) : Action(realm) {
 
 
@@ -52,10 +52,10 @@ class AddKeycloakIdentityProviderAction(
         addKeycloakIdentityProvider(
             authorizationUrl, tokenUrl,
             alias, clientId, clientSecret, clientAuthMethod, logoutUrl, userInfoUrl, issuer, defaultScopes,
-            validateSignature, forwardParameters, loginHint, disableUserInfo, hideOnLoginPage, backchannelSupported,
+            validateSignature, forwardParameters, loginHint, disableUserInfo, backchannelSupported,
             syncMode, acceptsPromptsNoneForwardFromClient, uiLocales, displayName, guiOrder, enabled, trustEmail,
             useJwksUrl, storeToken, linkOnly,
-            firstBrokerLoginFlowAlias, postBrokerLoginFlowAlias, updateProfileFirstLoginMode
+            firstBrokerLoginFlowAlias, postBrokerLoginFlowAlias, updateProfileFirstLoginMode, hideOnLogin
         )
 
     override fun undo() {

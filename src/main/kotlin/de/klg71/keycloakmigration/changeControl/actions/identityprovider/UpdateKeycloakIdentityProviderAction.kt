@@ -28,7 +28,6 @@ class UpdateKeycloakIdentityProviderAction(
     private val forwardParameters: List<String>? = null,
     private val loginHint: Boolean? = null,
     private val disableUserInfo: Boolean? = null,
-    private val hideOnLoginPage: Boolean? = null,
     private val backchannelSupported: Boolean? = null,
     private val syncMode: String? = null,
     private val acceptsPromptsNoneForwardFromClient: String? = null,
@@ -42,6 +41,7 @@ class UpdateKeycloakIdentityProviderAction(
     private val firstBrokerLoginFlowAlias: String? = null,
     private val postBrokerLoginFlowAlias: String? = null,
     private val updateProfileFirstLoginMode: String? = null,
+    private val hideOnLogin: Boolean? = null,
 ) : Action(realm) {
 
     private lateinit var identityProvider: IdentityProvider
@@ -77,7 +77,6 @@ class UpdateKeycloakIdentityProviderAction(
             forwardParameters,
             loginHint,
             disableUserInfo,
-            hideOnLoginPage,
             backchannelSupported,
             syncMode,
             acceptsPromptsNoneForwardFromClient,
@@ -92,6 +91,7 @@ class UpdateKeycloakIdentityProviderAction(
             firstBrokerLoginFlowAlias,
             postBrokerLoginFlowAlias,
             updateProfileFirstLoginMode,
+            hideOnLogin,
         )
 
     override fun undo() {
