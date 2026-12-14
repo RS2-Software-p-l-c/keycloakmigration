@@ -108,4 +108,23 @@ class AddFlowIntegTest : AbstractIntegrationTest() {
             ).executeIt()
         }.isInstanceOf(KeycloakApiException::class.java).hasMessage("Import Flow failed, Flow: $alias already exists")
     }
+
+    @Test
+    fun testAddWithoutPriorityKeepsTheChangesetOrder() {
+        // Steps added without a priority keep the priority Keycloak gives each one, so they are ordered as written.
+        // Writing 0 for each made them a tie, and Keycloak then ordered them by whatever the database returned.
+        val alias = "PriorityOrder"
+        val providers = listOf("idp-create-user-if-unique", "idp-auto-link", "idp-confirm-link")
+        AddFlowAction(
+            testRealm, alias, "Steps without a priority", executions = providers.mapIndexed { index, provider ->
+                AuthenticationExecutionImport(
+                    UUID.randomUUID(), Flow.Requirement.ALTERNATIVE, provider, 0, index, null
+                )
+            }
+        ).executeIt()
+        val executions = client.flowExecutions(testRealm, alias)
+        assertThat(executions.map { it.providerId }).containsExactlyElementsOf(providers)
+        val priorities = executions.map { it.priority }
+        assertThat(priorities.zipWithNext().all { (a, b) -> a < b }).isTrue
+    }
 }

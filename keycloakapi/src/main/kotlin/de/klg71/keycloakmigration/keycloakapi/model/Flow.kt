@@ -70,7 +70,8 @@ data class AuthenticationExecutionImport(
     val providerId: String?,
     val level: Int,
     val index: Int,
-    val priority: Int,
+    /** Null when the changeset does not set one: the execution keeps the priority Keycloak gave it. */
+    val priority: Int? = null,
     val config: Map<String, String> = emptyMap()) : AuthenticationFlowAction
 
 data class SubFlow(

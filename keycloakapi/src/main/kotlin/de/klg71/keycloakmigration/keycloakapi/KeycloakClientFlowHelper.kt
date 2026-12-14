@@ -108,10 +108,17 @@ private fun KeycloakClient.addExecution(
     // provider and created even when empty, is missing when another config already has that alias
     val executionId =
         addFlowExecution(realm, flowAlias, AddFlowExecution(executionImport.providerId)).extractLocationUUID()
+    // Without a priority in the changeset, the execution keeps the one Keycloak gave it when it was added: the
+    // next after the flow's last execution, so the steps keep the changeset's order. Writing 0 here, as this
+    // used to when the changeset left the priority out, gave every step the same priority, and Keycloak then
+    // orders them by whatever the database returns.
+    val priority = executionImport.priority
+        ?: flowExecutions(realm, flowAlias).firstOrNull { it.id == executionId }?.priority
+        ?: throw KeycloakApiException("Execution $executionId was added but not found in $flowAlias")
     updateFlowExecution(
         realm, flowAlias, UpdateFlowExecution(
             executionId, executionImport.requirement, executionImport.level, executionImport.index,
-            executionImport.priority, executionImport.providerId
+            priority, executionImport.providerId
         )
     )
     updateFlowExecutionWithNewConfiguration(
